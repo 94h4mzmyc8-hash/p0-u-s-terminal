@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aether Terminal — Professional Crypto Signal Engine</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">◈</span>
+        <span class="name">AETHER</span>
+        <span class="tag">TERMINAL</span>
+      </div>
+
+      <div class="controls">
+        <select id="symbolSelect" class="ctrl">
+          <option value="BTCUSDT">BTC/USDT</option>
+          <option value="ETHUSDT">ETH/USDT</option>
+          <option value="SOLUSDT">SOL/USDT</option>
+          <option value="BNBUSDT">BNB/USDT</option>
+          <option value="XRPUSDT">XRP/USDT</option>
+          <option value="DOGEUSDT">DOGE/USDT</option>
+          <option value="ADAUSDT">ADA/USDT</option>
+          <option value="AVAXUSDT">AVAX/USDT</option>
+        </select>
+
+        <div class="tf-group" id="tfGroup">
+          <button data-tf="1m" class="tf-btn">1m</button>
+          <button data-tf="5m" class="tf-btn active">5m</button>
+          <button data-tf="15m" class="tf-btn">15m</button>
+          <button data-tf="1h" class="tf-btn">1h</button>
+          <button data-tf="4h" class="tf-btn">4h</button>
+          <button data-tf="1d" class="tf-btn">1d</button>
+        </div>
+
+        <button id="btnReconnect" class="ctrl btn-icon" title="Reconnect">↻</button>
+        <button id="btnTheme" class="ctrl btn-icon" title="Toggle Theme">◐</button>
+      </div>
+
+      <div class="status">
+        <span id="connStatus" class="dot offline"></span>
+        <span id="lastPrice" class="price">—</span>
+        <span id="priceChange" class="change">—</span>
+        <span id="latency" class="latency">— ms</span>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <section class="chart-panel">
+        <div id="chartContainer"></div>
+        <div class="chart-overlay">
+          <div id="ohlcInfo" class="ohlc"></div>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <div class="panel signal-panel">
+          <div class="panel-header">
+            <h3>Active Signal</h3>
+            <span id="signalConfidence" class="badge">—</span>
+          </div>
+          <div id="activeSignal" class="signal-card empty">
+            <div class="signal-placeholder">Waiting for confluence…</div>
+          </div>
+        </div>
+
+        <div class="panel risk-panel">
+          <div class="panel-header"><h3>Risk Calculator</h3></div>
+          <div class="risk-form">
+            <label>Account Equity (USDT)
+              <input type="number" id="equity" value="10000" min="100" step="100" />
+            </label>
+            <label>Risk per Trade (%)
+              <input type="number" id="riskPct" value="1" min="0.1" max="5" step="0.1" />
+            </label>
+            <div id="positionSize" class="pos-size">Position: —</div>
+          </div>
+        </div>
+
+        <div class="panel metrics-panel">
+          <div class="panel-header"><h3>Live Metrics</h3></div>
+          <div class="metrics-grid" id="metricsGrid">
+            <div class="metric"><span class="label">CVD</span><span id="cvdVal">—</span></div>
+            <div class="metric"><span class="label">Multi-X CVD</span><span id="multiCvdVal">—</span></div>
+            <div class="metric"><span class="label">Delta</span><span id="deltaVal">—</span></div>
+            <div class="metric"><span class="label">RSI(14)</span><span id="rsiVal">—</span></div>
+            <div class="metric"><span class="label">ATR(14)</span><span id="atrVal">—</span></div>
+            <div class="metric"><span class="label">ATR %ile</span><span id="atrPctVal">—</span></div>
+            <div class="metric"><span class="label">Vol Δ%</span><span id="volDelta">—</span></div>
+            <div class="metric"><span class="label">Funding</span><span id="fundingVal">—</span></div>
+            <div class="metric"><span class="label">Session</span><span id="sessionVal">—</span></div>
+          </div>
+        </div>
+
+        <div class="panel filters-panel">
+          <div class="panel-header"><h3>Signal Filters</h3></div>
+          <label class="chk"><input type="checkbox" id="optMTF" checked /> MTF confluence</label>
+          <label class="chk"><input type="checkbox" id="optLowVol" checked /> Skip low vol</label>
+          <label class="chk"><input type="checkbox" id="optSession" /> Session filter</label>
+        </div>
+
+        <div class="panel ml-panel">
+          <div class="panel-header">
+            <h3>Adaptive Engine</h3>
+            <span id="mlStatus" class="badge muted">Learning</span>
+          </div>
+          <div class="ml-stats" id="mlStats">
+            <div>Signals logged: <strong id="sigCount">0</strong></div>
+            <div>Win rate: <strong id="winRate">—</strong></div>
+            <div>Expectancy: <strong id="expectancy">—</strong></div>
+            <div>Auto-labeled: <strong id="autoLabelCount">0</strong></div>
+          </div>
+        </div>
+
+        <div class="panel paper-panel">
+          <div class="panel-header">
+            <h3>Paper Ledger</h3>
+            <button id="btnResetPaper" class="btn-sm">Reset</button>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric"><span class="label">Equity</span><span id="paperEquity">10000</span></div>
+            <div class="metric"><span class="label">PnL</span><span id="paperPnl">0</span></div>
+            <div class="metric"><span class="label">Max DD</span><span id="paperDD">0%</span></div>
+            <div class="metric"><span class="label">Win rate</span><span id="paperWR">—</span></div>
+          </div>
+          <div id="equityChart" class="equity-chart"></div>
+        </div>
+
+        <div class="panel backtest-panel">
+          <div class="panel-header">
+            <h3>Backtest</h3>
+            <button id="btnBacktest" class="btn-sm primary">Run</button>
+          </div>
+          <div id="backtestResult" class="ml-stats muted">Load history then run on current TF bars.</div>
+        </div>
+
+        <div class="panel alert-panel">
+          <div class="panel-header"><h3>Webhook Alerts</h3></div>
+          <label class="chk"><input type="checkbox" id="webhookEnabled" /> Enabled</label>
+          <input type="text" id="webhookUrl" class="full-input" placeholder="Discord / Telegram webhook URL" />
+          <button id="btnSaveWebhook" class="btn-sm" style="margin-top:6px">Save</button>
+        </div>
+      </aside>
+
+      <aside class="side-right">
+        <div class="panel">
+          <div class="panel-header"><h3>Order Book</h3></div>
+          <div id="orderBook" class="orderbook"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h3>Footprint (live bar)</h3></div>
+          <div class="fp-header"><span>Price</span><span>Buy</span><span>Δ</span><span>Sell</span></div>
+          <div id="footprintPanel" class="footprint"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="bottom-bar">
+      <div class="log-panel">
+        <div class="panel-header">
+          <h3>Signal History</h3>
+          <div class="log-actions">
+            <button id="btnClearLog" class="btn-sm">Clear</button>
+            <button id="btnExportLog" class="btn-sm">Export JSON</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="signalTable">
+            <thead>
+              <tr>
+                <th>Time</th><th>Symbol</th><th>Side</th><th>Entry</th>
+                <th>SL</th><th>TP</th><th>Conf</th><th>Outcome</th><th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="signalBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="tape-panel">
+        <div class="panel-header"><h3>Trade Tape</h3></div>
+        <div id="tradeTape" class="tape"></div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/indicators.js"></script>
+  <script src="js/signal-engine.js"></script>
+  <script src="js/ml-adapter.js"></script>
+  <script src="js/paper-ledger.js"></script>
+  <script src="js/alerts.js"></script>
+  <script src="js/backtest.js"></script>
+  <script src="js/data-feed.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
